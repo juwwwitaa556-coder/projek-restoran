@@ -1,0 +1,142 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+// === KELAS INDUK ===
+class Menu {
+public:
+    string nama;
+    double harga;
+    string kategori;
+    Menu(string nama, double harga, string kategori) {
+        this->nama = nama;
+        this->harga = harga;
+        this->kategori = kategori;
+    }
+};
+
+// === TURUNAN 1 ===
+class Makanan : public Menu {
+public:
+    int levelPedas;
+    Makanan(string nama, double harga, int levelPedas) : Menu(nama, harga, "Makanan") {
+        this->levelPedas = levelPedas;
+    }
+    void tampilkan() {
+        cout << "[Makanan] " << nama << " - Rp" << (int)harga << " | Pedas Level " << levelPedas << endl;
+    }
+};
+
+// === TURUNAN 2 ===
+class Minuman : public Menu {
+public:
+    string ukuran;
+    string suhu;
+    Minuman(string nama, double harga, string ukuran, string suhu) : Menu(nama, harga, "Minuman") {
+        this->ukuran = ukuran;
+        this->suhu = suhu;
+    }
+    void tampilkan() {
+        cout << "[Minuman] " << nama << " - Rp" << (int)harga << " | " << ukuran << " - " << suhu << endl;
+    }
+};
+
+// === PELANGGAN ===
+class Pelanggan {
+public:
+    string nama;
+    string nomorMeja;
+    Pelanggan(string nama, string nomorMeja) {
+        this->nama = nama;
+        this->nomorMeja = nomorMeja;
+    }
+    void tampilkan() {
+        cout << "Nama Pelanggan : " << nama << endl;
+        cout << "Nomor Meja     : " << nomorMeja << endl;
+    }
+};
+
+// === PESANAN ===
+class Pesanan {
+private:
+    Pelanggan* pelanggan;
+    vector<Menu*> daftar;
+public:
+    Pesanan(Pelanggan* pelanggan) {
+        this->pelanggan = pelanggan;
+    }
+    void tambahPesanan(Menu &menu) {
+        daftar.push_back(&menu);
+        cout << "[Sukses] " << pelanggan->nama << " memesan '" << menu.nama << "'." << endl;
+    }
+    void batalkanPesanan(Menu &menu) {
+        auto it = find(daftar.begin(), daftar.end(), &menu);
+        if (it != daftar.end()) {
+            daftar.erase(it);
+            cout << "[Sukses] Pesanan '" << menu.nama << "' dibatalkan." << endl;
+        } else {
+            cout << "[Gagal] Menu '" << menu.nama << "' tidak ada dalam pesanan!" << endl;
+        }
+    }
+    double hitungTotal() {
+        double total = 0;
+        for (Menu* m : daftar) total += m->harga;
+        return total;
+    }
+    void tampilkan() {
+        pelanggan->tampilkan();
+        if (!daftar.empty()) {
+            cout << "Daftar Pesanan:" << endl;
+            for (int i = 0; i < daftar.size(); i++) {
+                cout << "  " << i + 1 << ". " << daftar[i]->nama << " (" << daftar[i]->kategori << ") - Rp" << (int)daftar[i]->harga << endl;
+            }
+            cout << "Total Harga: Rp" << (int)hitungTotal() << endl;
+        } else {
+            cout << "Daftar Pesanan: [Tidak Ada]" << endl;
+            cout << "Total Harga: Rp0" << endl;
+        }
+        cout << "--------------------------------------------------" << endl;
+    }
+};
+
+// === MAIN ===
+int main() {
+    cout << "==================================================" << endl;
+    cout << "       SIMULATOR SISTEM RESTORAN BERBASIS OOP     " << endl;
+    cout << "==================================================" << endl;
+
+    Makanan menu1("Nasi Goreng", 25000, 3);
+    Makanan menu2("Ayam Bakar", 30000, 2);
+    Minuman menu3("Es Teh Manis", 8000, "L", "Dingin");
+    Minuman menu4("Kopi Susu", 15000, "M", "Panas");
+
+    Pelanggan pelanggan("Budi Santoso", "05");
+    Pesanan pesanan(&pelanggan);
+
+    cout << "\nDAFTAR MENU:" << endl;
+    menu1.tampilkan();
+    menu2.tampilkan();
+    menu3.tampilkan();
+    menu4.tampilkan();
+    cout << "--------------------------------------------------" << endl;
+
+    cout << "\nPROSES PEMESANAN:" << endl;
+    pesanan.tambahPesanan(menu1);
+    pesanan.tambahPesanan(menu3);
+    pesanan.tambahPesanan(menu4);
+    cout << "--------------------------------------------------" << endl;
+
+    cout << "\nSTATUS PESANAN SETELAH MEMESAN:" << endl;
+    pesanan.tampilkan();
+
+    cout << "\nPROSES PEMBATALAN PESANAN:" << endl;
+    pesanan.batalkanPesanan(menu4);
+    cout << "--------------------------------------------------" << endl;
+
+    cout << "\nSTATUS PESANAN SETELAH PEMBATALAN:" << endl;
+    pesanan.tampilkan();
+    cout << "==================================================" << endl;
+    return 0;
+}
